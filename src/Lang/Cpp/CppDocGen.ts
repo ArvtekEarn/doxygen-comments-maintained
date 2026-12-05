@@ -1,4 +1,4 @@
-import * as moment from "moment";
+import moment = require("moment");
 import { Position, Range, Selection, TextEditor } from "vscode";
 import { IDocGen } from "../../Common/IDocGen";
 import { Config } from "../../Config";
@@ -202,7 +202,7 @@ export class CppDocGen implements IDocGen {
         const boolReturnIndex: number = this.func.type.nodes
             .findIndex((n) => n instanceof CppToken && n.type === CppTokenType.Symbol && n.value === "bool");
 
-        if (boolReturnIndex !== -1 && this.cfg.Generic.boolReturnsTrueFalse === true) {
+        if (boolReturnIndex !== -1 && ptrReturnIndex === -1 && this.cfg.Generic.boolReturnsTrueFalse === true) {
             params.push("true");
             params.push("false");
         } else if (voidReturnIndex !== -1 && ptrReturnIndex !== -1) {
@@ -381,11 +381,47 @@ export class CppDocGen implements IDocGen {
             }
         });
 
-        lines = lines.map((line) => `${this.cfg.C.commentPrefix}${line}`);
+        lines = this.applyCommandPrefix(lines).map((line) => `${this.cfg.C.commentPrefix}${line}`);
         this.insertFirstLine(lines);
         this.insertLastLine(lines);
 
         return lines.join("\n");
+    }
+
+    /** True when a bool return is documented as true/false and the user wants @retval lines. */
+    protected isBoolReturnWithRetval(): boolean {
+        if (!this.cfg.Generic.useRetvalForBool || !this.cfg.Generic.boolReturnsTrueFalse || this.func.type === null) {
+            return false;
+        }
+        return this.func.type.nodes.some((n) => n instanceof CppToken && n.type === CppTokenType.Symbol && n.value === "bool")
+            && !this.func.type.nodes.some((n) => n instanceof CppToken && n.type === CppTokenType.Pointer);
+    }
+
+    /** One line per parameter; supports {param}, {type} and {direction}. */
+    protected generateParams(lines: string[]) {
+        let template = this.cfg.Generic.paramTemplate;
+        if (this.cfg.Generic.paramDirection && template.indexOf(this.cfg.directionTemplateReplace) === -1) {
+            template = template.replace(/^(\s*[@\\]param)\b/, "$1" + this.cfg.directionTemplateReplace);
+        }
+        this.params.forEach((p) => {
+            if (p.name === null) {
+                return;
+            }
+            const direction = this.cfg.Generic.paramDirection ? paramDirection(p, this.cfg.Generic.mutableParamDirection) : "";
+            lines.push(...templates.getMultiTemplatedString(template, [
+                { toReplace: this.cfg.paramTemplateReplace, with: p.name },
+                { toReplace: this.cfg.typeTemplateReplace, with: p.type.Yield() },
+                { toReplace: this.cfg.directionTemplateReplace, with: direction },
+            ]).split("\n"));
+        });
+    }
+
+    /** Switch leading @commands to \\commands when commandPrefix is "\\". */
+    protected applyCommandPrefix(lines: string[]): string[] {
+        if (this.cfg.Generic.commandPrefix !== "\\") {
+            return lines;
+        }
+        return lines.map((l) => l.replace(/^(\s*)@(?=[A-Za-z])/, "$1\\"));
     }
 
     protected generateComment(): string {
@@ -406,13 +442,7 @@ export class CppDocGen implements IDocGen {
                 }
                 case "param": {
                     if (this.cfg.Generic.paramTemplate.trim().length !== 0 && this.params.length > 0) {
-                        const paramNames: string[] = this.params.map((p) => p.name);
-                        templates.generateFromTemplate(
-                            lines,
-                            this.cfg.paramTemplateReplace,
-                            this.cfg.Generic.paramTemplate,
-                            paramNames,
-                        );
+                        this.generateParams(lines);
                     }
                     break;
                 }
@@ -422,7 +452,9 @@ export class CppDocGen implements IDocGen {
                         templates.generateFromTemplate(
                             lines,
                             this.cfg.typeTemplateReplace,
-                            this.cfg.Generic.returnTemplate,
+                            this.isBoolReturnWithRetval()
+                                ? this.cfg.Generic.returnTemplate.replace(/^(\s*[@\\])return\b/, "$1retval")
+                                : this.cfg.Generic.returnTemplate,
                             returnParams,
                         );
                     }
@@ -438,7 +470,7 @@ export class CppDocGen implements IDocGen {
             }
         });
 
-        lines = lines.map((line) => `${this.cfg.C.commentPrefix}${line}`);
+        lines = this.applyCommandPrefix(lines).map((line) => `${this.cfg.C.commentPrefix}${line}`);
         this.insertFirstLine(lines);
         this.insertLastLine(lines);
 
@@ -521,4 +553,26 @@ export class CppDocGen implements IDocGen {
             authorName,
         };
     }
+}
+
+/**
+ * Doxygen direction for a parameter: by value, const pointee, rvalue ref or function pointer → [in];
+ * a pointer, reference or array to non-const data → `mutable` (default [in,out]).
+ */
+export function paramDirection(p: CppArgument, mutable: string): string {
+    const nodes = p.type.nodes;
+    const ind = nodes.findIndex((n) => n instanceof CppToken &&
+        (n.type === CppTokenType.Pointer || n.type === CppTokenType.Reference || n.type === CppTokenType.ArraySubscript));
+    if (ind === -1) {
+        return "[in]"; // by value, or a function pointer (nested tree)
+    }
+    // T&& is an rvalue reference: the callee takes it, the caller does not read it back.
+    const next = nodes[ind + 1];
+    if ((nodes[ind] as CppToken).type === CppTokenType.Reference && next instanceof CppToken
+        && next.type === CppTokenType.Reference) {
+        return "[in]";
+    }
+    const constBefore = nodes.slice(0, ind).some((n) => n instanceof CppToken && n.type === CppTokenType.Symbol
+        && /(^|\s)const(\s|$)/.test(n.value));
+    return constBefore ? "[in]" : mutable;
 }

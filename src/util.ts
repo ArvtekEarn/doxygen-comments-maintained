@@ -13,7 +13,7 @@ export function inComment(activeEditor: vscode.TextEditor, activeLine: number): 
 
     const txt: string = activeEditor.document.lineAt(activeLine - 1).text.trim();
     if (!txt.startsWith("///") && !txt.startsWith("*") &&
-        !txt.startsWith("/**") && !txt.startsWith("/*!")) {
+        !txt.startsWith("/**") && !txt.startsWith("/*!") && !txt.startsWith("//!")) {
         return false;
     } else {
         return true;

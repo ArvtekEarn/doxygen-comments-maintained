@@ -39,6 +39,8 @@ const vscode = {
         },
         onDidChangeTextDocument() { return new Disposable(); },
         onDidChangeConfiguration() { return new Disposable(); },
+        onDidGrantWorkspaceTrust() { return new Disposable(); },
+        isTrusted: true,
     },
     window: { activeTextEditor: undefined, showWarningMessage() {} },
     languages: { registerCompletionItemProvider() { return new Disposable(); } },

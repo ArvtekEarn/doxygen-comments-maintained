@@ -1,5 +1,28 @@
 # Change Log
 
+## [1.5.0] (maintained fork, ArvtekEarn)
+
+### Features
+
+- `doxdocgen.generic.paramDirection` / `mutableParamDirection`: `@param[in]`, `@param[in,out]` from constness (#122, #277)
+- `{type}` and `{direction}` placeholders in `paramTemplate` (#267)
+- `doxdocgen.generic.useRetvalForBool`: `@retval true` / `@retval false` (#201, #311)
+- `doxdocgen.generic.commandPrefix`: `@` or `\` commands (#259)
+- `doxdocgen.c.commentStyle` presets: javadoc, qt, tripleSlash, exclamation (#259)
+- Command suggestions in C and CUDA files (#270, #252); group and structural commands (#255)
+- Restricted Mode support (git author lookup skipped in untrusted folders)
+- One-time offer to turn off the C/C++ extension's own Doxygen generator, and to disable the original extension
+
+### Fixes
+
+- GCC `__attribute__` / MSVC `__declspec` broke parsing (#249)
+- `bool*` returns were documented as true/false
+- `//!` lines count as comment lines
+
+### Maintenance
+
+- Bundled with esbuild, no runtime dependencies (simple-git, env-var, opn removed); TypeScript 5; tests run in plain Node plus an end-to-end test in VS Code
+
 ## [1.4.0]
 
 ### Feature

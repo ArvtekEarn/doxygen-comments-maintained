@@ -1,34 +1,43 @@
-# Generate Doxygen Comments in VS Code
+# Doxygen Comment Generator (Maintained)
 
-This VS Code Extensions provides Doxygen Documentation generation on the fly by starting a Doxygen comment block and pressing enter.
+Type `/**` and press Enter above a C, C++ or CUDA function, class or file: you get a Doxygen comment with
+`@brief`, `@param`, `@tparam` and `@return` filled in.
 
-[![CI build status](https://img.shields.io/github/workflow/status/cschlosser/doxdocgen/CI/master)](https://github.com/cschlosser/doxdocgen/actions/workflows/ci.yml?query=branch%3Amaster)
-[![Release build status](https://img.shields.io/github/workflow/status/cschlosser/doxdocgen/CD?label=Release)](https://github.com/cschlosser/doxdocgen/actions/workflows/cd.yml?query=event%3Arelease++)
-[![codecov](https://codecov.io/gh/cschlosser/doxdocgen/branch/master/graph/badge.svg)](https://codecov.io/gh/cschlosser/doxdocgen)
-[![IRC chat](https://img.shields.io/badge/irc.oftc.net-%23doxdocgen-brightgreen)](https://webchat.oftc.net/?channels=doxdocgen)
+This is a maintained fork of [Doxygen Documentation Generator](https://github.com/cschlosser/doxdocgen) by
+Christoph Schlosser (MIT), whose last release was in 2022. It is a drop-in replacement: it reads the same
+`doxdocgen.*` settings, so your configuration carries over. Disable the original after installing this one
+(the extension offers to show it to you), or both will write a comment.
 
-## Table of Contents
+## What's new in the maintained fork
 
-- [Generate Doxygen Comments in VS Code](#generate-doxygen-comments-in-vs-code)
-  - [Table of Contents](#table-of-contents)
-  - [Features](#features)
-    - [Alignment](#alignment)
-    - [Attributes](#attributes)
-    - [Con- and Destructors](#con--and-destructors)
-    - [Extensive customization](#extensive-customization)
-    - [File descriptions](#file-descriptions)
-    - [Function pointers](#function-pointers)
-    - [Operators](#operators)
-    - [Parameters](#parameters)
-    - [Return types](#return-types)
-    - [Smart text](#smart-text)
-      - [Trailing](#trailing)
-    - [Templates](#templates)
-    - [Auto-complete doxygen commands](#auto-complete-doxygen-commands)
-  - [Config options](#config-options)
-  - [Contributors](#contributors)
-  - [Known Issues](#known-issues)
-  - [What's to come](#whats-to-come)
+| | Setting | Upstream issue |
+|---|---|---|
+| `@param[in]` / `@param[in,out]` from the parameter's constness (values, `const T*`, `const T&`, `T&&` → `[in]`; `T*`, `T&`, `T[]` → `[in,out]` or `[out]`) | `doxdocgen.generic.paramDirection`, `doxdocgen.generic.mutableParamDirection` | #122, #277 |
+| `{type}` and `{direction}` placeholders in `paramTemplate`, e.g. `"@param {param} ({type}) "` | `doxdocgen.generic.paramTemplate` | #267 |
+| `@retval true` / `@retval false` for `bool` returns | `doxdocgen.generic.useRetvalForBool` | #201, #311 |
+| `\brief` / `\param` style instead of `@` | `doxdocgen.generic.commandPrefix` | #259 |
+| One-setting comment styles: `/** */`, Qt `/*! */`, `///`, `//!` | `doxdocgen.c.commentStyle` | #259 |
+| Command suggestions in `.c` and `.h` files (C language), not only C++; group and structural commands (`@defgroup`, `@ingroup`, `@addtogroup`, `@class`, `@fn`…) | | #270, #252, #255 |
+| GCC `__attribute__((…))` and MSVC `__declspec(…)` no longer break parsing | | #249 |
+| A `bool*` return is documented as `@return bool*`, not true/false | | |
+| Works in Restricted Mode (untrusted folders); only the git author lookup is skipped there | | |
+| Offers once to switch off the C/C++ extension's own `/**` generator, which otherwise collides with this one | | #321, #323 |
+| No runtime dependencies (bundled, ~120 kB); tested on current VS Code | | |
+
+Example with `"doxdocgen.generic.paramDirection": true`:
+
+```c
+/**
+ * @brief 
+ * 
+ * @param[in,out] buf 
+ * @param[in] len 
+ * @return size_t 
+ */
+size_t uart_read(uint8_t *buf, const size_t len);
+```
+
+Bugs and requests: [issues](https://github.com/ArvtekEarn/doxygen-comments-maintained/issues).
 
 ## Features
 
@@ -114,6 +123,9 @@ Each of them can be configured with its own custom text and you can decide if th
 
 ```jsonc
 {
+  // Comment style preset: "custom" (use the four settings below), "javadoc", "qt", "tripleSlash", "exclamation".
+  "doxdocgen.c.commentStyle": "custom",
+
   // The prefix that is used for each comment line except for first and last.
   "doxdocgen.c.commentPrefix": " * ",
 
@@ -241,19 +253,22 @@ Each of them can be configured with its own custom text and you can decide if th
 
   // Add `\\` in doxygen command suggestion for better readability (need to enable commandSuggestion)
   "doxdocgen.generic.commandSuggestionAddPrefix": false,
+
+  // Maintained fork: write commands as "@" or "\\".
+  "doxdocgen.generic.commandPrefix": "@",
+
+  // Maintained fork: add [in] / [in,out] to @param from the parameter's constness.
+  "doxdocgen.generic.paramDirection": false,
+
+  // Maintained fork: direction for non-const pointer, reference and array parameters: "[in,out]", "[out]" or "[in]".
+  "doxdocgen.generic.mutableParamDirection": "[in,out]",
+
+  // Maintained fork: "@retval true" / "@retval false" for bool returns.
+  "doxdocgen.generic.useRetvalForBool": false,
 }
 ```
 
-## Contributors
+## Credits
 
-[Christoph Schlosser](https://github.com/cschlosser)
-
-[Rowan Goemans](https://github.com/rowanG077)
-
-## Known Issues
-
-[See open bugs](https://github.com/cschlosser/doxdocgen/labels/bug)
-
-## What's to come
-
-[See open features](https://github.com/cschlosser/doxdocgen/labels/enhancement)
+Original extension: [Christoph Schlosser](https://github.com/cschlosser), [Rowan Goemans](https://github.com/rowanG077)
+and the doxdocgen contributors (MIT). Maintained fork: [ArvtekEarn](https://github.com/ArvtekEarn).

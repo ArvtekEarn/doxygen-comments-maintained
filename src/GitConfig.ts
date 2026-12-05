@@ -6,6 +6,14 @@ export default class GitConfig {
     private values: { [key: string]: string } = {};
 
     public constructor() {
+        this.load();
+        workspace.onDidGrantWorkspaceTrust?.(() => this.load());
+    }
+
+    private load() {
+        if (workspace.isTrusted === false) {
+            return; // Restricted Mode: never run git in an untrusted folder
+        }
         const cwd = workspace.workspaceFolders?.[0]?.uri.fsPath;
         for (const key of ["user.name", "user.email"]) {
             try {

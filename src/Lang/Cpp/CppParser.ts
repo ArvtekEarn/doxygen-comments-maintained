@@ -141,6 +141,8 @@ export default class CppParser implements ICodeParser {
             "noexcept",
             "throw",
             "alignas",
+            "__attribute__",
+            "__declspec",
         ];
 
         // Non type keywords will be stripped from the final return type.

@@ -49,7 +49,8 @@ suite("C++ - Return type Tests", () => {
 
     test("Bool pointer return type", () => {
         const result = testSetup.SetLine("bool* foo();").GetResult();
-        assert.strictEqual(result, "/**\n * @brief \n * \n * @return true \n * @return false \n */");
+        // maintained fork: a bool* is a pointer, not true/false
+        assert.strictEqual(result, "/**\n * @brief \n * \n * @return bool* \n */");
     });
 
     test("Struct pointer return type", () => {

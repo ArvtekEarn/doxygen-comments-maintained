@@ -113,6 +113,33 @@ export default class DoxygenCompletionItemProvider implements vscode.CompletionI
         ["maninclude", "${1:file-name}", "This command includes the contents of the file `<file-name>` as is in the MAN documentation and tagged with `<manonly>` in the generated XML output. The command is equivalent to pasting the contents of the file in the documentation and placing `@manonly` and `@endmanonly` commands around it."],
         ["docbookinclude", "${1:file-name}", "This command includes the contents of the file `<file-name>` as is in the DocBook documentation and tagged with `<docbookonly>` in the generated XML output. The command is equivalent to pasting the contents of the file in the documentation and placing `@docbookonly` and `@enddocbookonly` commands around it."],
         ["xmlinclude", "${1:file-name}", "This command includes the contents of the file `<file-name>` as is in the XML documentation. The command is equivalent to pasting the contents of the file in the documentation and placing `@xmlonly` and `@endxmlonly` commands around it."],
+        /*Structural indicators (added in the maintained fork) */
+        ["addtogroup", "${1:name} ${2:title}", "Define a group like `@defgroup`, but may be used several times for the same name without warnings"],
+        ["defgroup", "${1:name} ${2:group-title}", "Define a group of classes, files, namespaces or members (a module)"],
+        ["ingroup", "${1:group-name}", "Make the entity a member of the group(s) `<group-name>`"],
+        ["weakgroup", "${1:name} ${2:title}", "Like `@addtogroup`, with a lower priority when resolving group conflicts"],
+        ["name", "${1:header}", "Turn a block of members into a named member group (use with `@{` / `@}`)"],
+        ["class", "${1:name} ${2:header-file} ${3:header-name}", "Document a class"],
+        ["struct", "${1:name} ${2:header-file} ${3:header-name}", "Document a struct"],
+        ["union", "${1:name} ${2:header-file} ${3:header-name}", "Document a union"],
+        ["enum", "${1:name}", "Document an enumeration type"],
+        ["fn", "${1:function-declaration}", "Document a function (when the comment is not right in front of it)"],
+        ["var", "${1:variable-declaration}", "Document a variable or enum value"],
+        ["def", "${1:name}", "Document a #define"],
+        ["typedef", "${1:typedef-declaration}", "Document a typedef"],
+        ["namespace", "${1:name}", "Document a namespace"],
+        ["file", "${1:name}", "Document a source or header file"],
+        ["mainpage", "${1:title}", "The block is the main page of the documentation"],
+        ["page", "${1:name} ${2:title}", "The block is a related page"],
+        ["overload", "${1:function-declaration}", "Generate the standard text for an overloaded member function"],
+        ["internal", "", "Start a part only included with INTERNAL_DOCS = YES; ends at `@endinternal`"],
+        ["endinternal", "", "End a block started with `@internal`"],
+        ["private", "", "Document the member as private"],
+        ["protected", "", "Document the member as protected"],
+        ["public", "", "Document the member as public"],
+        ["static", "", "Document the member as static"],
+        ["dot", "\n${1:graph}\n@enddot", "Start a Graphviz dot graph"],
+        ["enddot", "", "End a block started with `@dot`"],
     ];
     public static completionItems = (() => {
         const items: vscode.CompletionItem[] = [];
@@ -131,7 +158,7 @@ export default class DoxygenCompletionItemProvider implements vscode.CompletionI
     public trigger: string = "";
     public indentSpace: number;
     public provideCompletionItems(document: vscode.TextDocument, position: vscode.Position, token: vscode.CancellationToken, context: vscode.CompletionContext) {
-        if (inComment(vscode.window.activeTextEditor, position.line + 1)) {
+        if (inComment({ document } as vscode.TextEditor, position.line + 1)) {
             this.trigger = context.triggerCharacter;
             this.indentSpace = position.character;
             return DoxygenCompletionItemProvider.completionItems;

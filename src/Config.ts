@@ -14,7 +14,16 @@ class C {
     public getterText: string = "Get the {name} object";
     public setterText: string = "Set the {name} object";
     public factoryMethodText: string = "Create a {name} object";
+    public commentStyle: string = "custom";
 }
+
+/** Comment style presets; "custom" keeps triggerSequence/firstLine/commentPrefix/lastLine as set. */
+export const COMMENT_STYLES: { [style: string]: { trigger: string, first: string, prefix: string, last: string } } = {
+    exclamation: { trigger: "//!", first: "", prefix: "//! ", last: "" },
+    javadoc: { trigger: "/**", first: "/**", prefix: " * ", last: " */" },
+    qt: { trigger: "/*!", first: "/*!", prefix: " * ", last: " */" },
+    tripleSlash: { trigger: "///", first: "", prefix: "/// ", last: "" },
+};
 
 class Cpp {
     public static getConfiguration() {
@@ -61,6 +70,10 @@ class Generic {
     public filteredKeywords: string[] = [];
     public useGitUserName: boolean = false;
     public useGitUserEmail: boolean = false;
+    public commandPrefix: string = "@";
+    public paramDirection: boolean = false;
+    public mutableParamDirection: string = "[in,out]";
+    public useRetvalForBool: boolean = false;
 }
 
 export class Config {
@@ -74,6 +87,9 @@ export class Config {
         values.C.getterText = C.getConfiguration().get<string>("getterText", values.C.getterText);
         values.C.setterText = C.getConfiguration().get<string>("setterText", values.C.setterText);
         values.C.factoryMethodText = C.getConfiguration().get<string>("factoryMethodText", values.C.factoryMethodText);
+
+        values.C.commentStyle = C.getConfiguration().get<string>("commentStyle", values.C.commentStyle);
+        values.applyCommentStyle();
 
         values.Cpp.tparamTemplate = Cpp.getConfiguration().get<string>("tparamTemplate", values.Cpp.tparamTemplate);
         values.Cpp.ctorText = Cpp.getConfiguration().get<string>("ctorText", values.Cpp.ctorText);
@@ -104,6 +120,11 @@ export class Config {
         values.Generic.useGitUserName = Generic.getConfiguration().get<boolean>("useGitUserName", values.Generic.useGitUserName);
         values.Generic.useGitUserEmail = Generic.getConfiguration().get<boolean>("useGitUserEmail", values.Generic.useGitUserEmail);
 
+        values.Generic.commandPrefix = Generic.getConfiguration().get<string>("commandPrefix", values.Generic.commandPrefix);
+        values.Generic.paramDirection = Generic.getConfiguration().get<boolean>("paramDirection", values.Generic.paramDirection);
+        values.Generic.mutableParamDirection = Generic.getConfiguration().get<string>("mutableParamDirection", values.Generic.mutableParamDirection);
+        values.Generic.useRetvalForBool = Generic.getConfiguration().get<boolean>("useRetvalForBool", values.Generic.useRetvalForBool);
+
         return values;
     }
 
@@ -115,8 +136,21 @@ export class Config {
     public readonly dateTemplateReplace: string = "{date}";
     public readonly yearTemplateReplace: string = "{year}";
     public readonly textTemplateReplace: string = "{text}";
+    public readonly directionTemplateReplace: string = "{direction}";
 
     public C: C;
+
+    /** Overwrite trigger/first/prefix/last with the chosen preset (no-op for "custom"). */
+    public applyCommentStyle(): Config {
+        const style = COMMENT_STYLES[this.C.commentStyle];
+        if (style !== undefined) {
+            this.C.triggerSequence = style.trigger;
+            this.C.firstLine = style.first;
+            this.C.commentPrefix = style.prefix;
+            this.C.lastLine = style.last;
+        }
+        return this;
+    }
     public Cpp: Cpp;
     public File: File;
     public Generic: Generic;
