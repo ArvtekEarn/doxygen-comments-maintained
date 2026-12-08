@@ -1,7 +1,10 @@
 name: Publish to Open VSX
-# Manual: creates the arvtekearn namespace if needed and publishes the .vsix of the latest release.
+# Manual (or on a change to this file): creates the arvtekearn namespace if needed and publishes the .vsix of the latest release.
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/ovsx.yml']
 permissions:
   contents: read
 jobs:
