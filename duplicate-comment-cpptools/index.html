@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VS Code /** generates a doubled or broken Doxygen comment: the fix</title>
+<meta name="description" content="Typing /** in VS Code writes two comments, an extra asterisk or a misplaced closing line? The C/C++ extension&#x27;s own Doxygen generator collides with doxdocgen. How to switch one off, and what the maintained fork does.">
+<link rel="canonical" href="https://arvtekearn.github.io/doxygen-comments-maintained/duplicate-comment-cpptools/">
+<meta property="og:type" content="article"><meta property="og:title" content="VS Code /** generates a doubled or broken Doxygen comment: the fix">
+<meta property="og:description" content="Typing /** in VS Code writes two comments, an extra asterisk or a misplaced closing line? The C/C++ extension&#x27;s own Doxygen generator collides with doxdocgen. How to switch one off, and what the maintained fork does."><meta property="og:url" content="https://arvtekearn.github.io/doxygen-comments-maintained/duplicate-comment-cpptools/">
+<style>
+:root{--fg:#1d2330;--mut:#5b6475;--acc:#1e5aa8;--bg:#fff;--code:#f4f5f8;--bd:#e3e6ec}
+@media (prefers-color-scheme:dark){:root{--fg:#e6e8ee;--mut:#9aa3b5;--acc:#6ea8ff;--bg:#12151c;--code:#1c212b;--bd:#2a303c}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--fg);background:var(--bg)}
+header,main,footer{max-width:820px;margin:0 auto;padding:0 20px}
+header{padding-top:18px;padding-bottom:6px;border-bottom:1px solid var(--bd)}
+header a.brand{font-weight:700;color:var(--fg);text-decoration:none}
+nav{font-size:14px;margin-top:6px}nav a{margin-right:12px;white-space:nowrap;display:inline-block}
+a{color:var(--acc)}h1{font-size:1.9em;line-height:1.25;margin:.8em 0 .4em}h2{margin-top:1.6em}
+pre,code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto}code{background:var(--code);padding:1px 4px;border-radius:4px}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{border:1px solid var(--bd);padding:6px 8px;text-align:left;vertical-align:top}
+.lead{font-size:1.1em;color:var(--mut)}.help{border-left:4px solid var(--acc);padding:6px 12px;background:var(--code);border-radius:4px}
+.cta a{display:inline-block;margin:4px 8px 4px 0;padding:8px 14px;border-radius:8px;background:var(--acc);color:#fff;text-decoration:none}
+blockquote{margin:0;padding:4px 14px;border-left:4px solid var(--bd);color:var(--mut)}
+footer{font-size:13px;color:var(--mut);border-top:1px solid var(--bd);margin-top:40px;padding-top:12px;padding-bottom:30px}
+</style><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VS Code /** generates a doubled or broken Doxygen comment: the fix", "description": "Typing /** in VS Code writes two comments, an extra asterisk or a misplaced closing line? The C/C++ extension's own Doxygen generator collides with doxdocgen. How to switch one off, and what the maintained fork does.", "url": "https://arvtekearn.github.io/doxygen-comments-maintained/duplicate-comment-cpptools/", "dateModified": "2026-12-09"}</script>
+</head><body>
+<header><a class="brand" href="https://arvtekearn.github.io/doxygen-comments-maintained/">Doxygen Comment Generator (Maintained)</a><nav><a href="https://arvtekearn.github.io/doxygen-comments-maintained/">Home</a><a href="https://arvtekearn.github.io/doxygen-comments-maintained/doxdocgen-alternative/">Why a fork</a><a href="https://arvtekearn.github.io/doxygen-comments-maintained/param-in-out/">[in]/[out]</a><a href="https://arvtekearn.github.io/doxygen-comments-maintained/retval-bool/">@retval</a><a href="https://arvtekearn.github.io/doxygen-comments-maintained/qt-style-backslash-commands/">\param &amp; //!</a><a href="https://arvtekearn.github.io/doxygen-comments-maintained/duplicate-comment-cpptools/">Doubled comment</a><a href="https://arvtekearn.github.io/doxygen-comments-maintained/autocomplete-c-files/">C files</a><a href="https://arvtekearn.github.io/doxygen-comments-maintained/attribute-declspec/">__attribute__</a><a href="https://arvtekearn.github.io/doxygen-comments-maintained/param-types-template/">{type}</a><a href="https://arvtekearn.github.io/doxygen-comments-maintained/cpptools-builtin-vs-extension/">vs. C/C++ built-in</a><a href="https://arvtekearn.github.io/doxygen-comments-maintained/settings-migration/">Migration</a><a href="https://arvtekearn.github.io/doxygen-comments-maintained/faq/">FAQ</a></nav></header>
+<main>
+
+<h1>/** writes a doubled, broken or misplaced comment</h1>
+<blockquote>&ldquo;Generating redundant asterix&rdquo; (<a href="https://github.com/cschlosser/doxdocgen/issues/321">#321</a>) &middot; &ldquo;lastLine generated before actual last
+line of comment&rdquo; (<a href="https://github.com/cschlosser/doxdocgen/issues/323">#323</a>)</blockquote>
+<p><strong>Cause:</strong> Microsoft's C/C++ extension (<code>ms-vscode.cpptools</code>) has its own Doxygen
+generator, on by default, triggered by the same <code>/**</code> + Enter. When both it and doxdocgen react to the same
+keystroke you get a comment written twice, a stray <code>*</code> line, or your custom <code>lastLine</code> in the
+middle of the block.</p>
+<h2>Fix by hand (any version)</h2>
+<p>Keep one generator. To keep doxdocgen's templates, switch off the C/C++ one:</p>
+<pre><code>"C_Cpp.doxygen.generateOnType": false</code></pre>
+<p>Or the other way round: disable the Doxygen extension and configure
+<code>C_Cpp.doxygen.generatedStyle</code> (see <a href="https://arvtekearn.github.io/doxygen-comments-maintained/cpptools-builtin-vs-extension/">the comparison</a>).</p>
+<h2>What the fork does</h2>
+<p>On first start, if the C/C++ extension is installed with the same trigger and its generator on, the fork asks once:
+&ldquo;Turn its generator off and use this one?&rdquo;. One click sets the setting above. It also offers once to show
+you the original doxdocgen if it is still enabled, since two copies of the same generator write two comments too.</p>
+
+<h2>Install</h2>
+<ul>
+<li><strong>VS Code</strong>: <a href="https://marketplace.visualstudio.com/items?itemName=arvtekearn.doxygen-comments-maintained">Visual Studio Marketplace</a>, or Quick Open
+(<code>Ctrl+P</code> / <code>Cmd+P</code>) and paste <code>ext install arvtekearn.doxygen-comments-maintained</code>.</li>
+<li><strong>Cursor, VSCodium, Windsurf, Gitpod, Eclipse Theia</strong>: <a href="https://open-vsx.org/extension/arvtekearn/doxygen-comments-maintained">Open VSX</a>
+(search &ldquo;Doxygen Comment Generator (Maintained)&rdquo; in the Extensions view).</li>
+<li>Command line: <code>code --install-extension arvtekearn.doxygen-comments-maintained</code></li>
+</ul>
+<p>Then disable the original <strong>Doxygen Documentation Generator</strong> (<code>cschlosser.doxdocgen</code>) so the two don't
+both act on the same keystroke. The fork offers to show it to you once. Your settings carry over:
+<a href="https://arvtekearn.github.io/doxygen-comments-maintained/settings-migration/">migration details</a>.</p>
+
+
+<p class="help"><strong>Something not working?</strong> Open an issue on <a href="https://github.com/ArvtekEarn/doxygen-comments-maintained/issues/new">GitHub</a> with a code sample and your settings: it gets read and answered.</p>
+</main>
+<footer>MIT. Fork of Doxygen Documentation Generator &copy; Christoph Schlosser. Not affiliated with Microsoft or the original authors. Updated 2026-12-09.
+<a href="https://github.com/ArvtekEarn/doxygen-comments-maintained">Source</a> &middot; <a href="https://marketplace.visualstudio.com/items?itemName=arvtekearn.doxygen-comments-maintained">Marketplace</a> &middot; <a href="https://open-vsx.org/extension/arvtekearn/doxygen-comments-maintained">Open VSX</a>
+&middot; Other maintained forks: <a href="https://arvtekearn.github.io/autodocstring-maintained/">autoDocstring (Maintained)</a> &middot; <a href="https://arvtekearn.github.io/import-cost-maintained/">Import Cost (Maintained)</a></footer>
+</body></html>
