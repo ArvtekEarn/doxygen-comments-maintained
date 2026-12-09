@@ -3,6 +3,8 @@
 Type `/**` and press Enter above a C, C++ or CUDA function, class or file: you get a Doxygen comment with
 `@brief`, `@param`, `@tparam` and `@return` filled in.
 
+**Docs and migration guide:** https://arvtekearn.github.io/doxygen-comments-maintained/ (moving from the original, settings, fixes, FAQ).
+
 This is a maintained fork of [Doxygen Documentation Generator](https://github.com/cschlosser/doxdocgen) by
 Christoph Schlosser (MIT), whose last release was in 2022. It is a drop-in replacement: it reads the same
 `doxdocgen.*` settings, so your configuration carries over. Disable the original after installing this one

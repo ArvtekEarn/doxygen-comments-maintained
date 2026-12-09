@@ -1,7 +1,7 @@
 {
   "name": "doxygen-comments-maintained",
   "displayName": "Doxygen Comment Generator (Maintained)",
-  "description": "Type /** and Enter above a C or C++ function: get a Doxygen comment with @brief, @param [in]/[out], @tparam and @return. Maintained fork of the Doxygen Documentation Generator; reads your existing doxdocgen settings.",
+  "description": "Doxygen comments for C and C++ in VS Code: type /** above a function to get @brief, @param[in]/[out], @tparam, @return, @retval. Maintained fork of Doxygen Documentation Generator (doxdocgen); reads your doxdocgen settings.",
   "version": "1.5.0",
   "publisher": "arvtekearn",
   "engines": {
@@ -286,14 +286,24 @@
   "icon": "images/icon.png",
   "keywords": [
     "doxygen",
+    "doxdocgen",
+    "doxygen documentation generator",
+    "doxygen comments",
+    "comment generator",
     "c++",
     "cpp",
     "c",
+    "cuda",
     "documentation",
     "comments",
     "javadoc",
+    "qt",
+    "file header",
+    "param direction",
+    "retval",
     "embedded",
-    "cuda"
+    "misra",
+    "maintained"
   ],
   "license": "MIT",
   "main": "./dist/extension.js",
@@ -301,6 +311,7 @@
     "type": "git",
     "url": "https://github.com/ArvtekEarn/doxygen-comments-maintained"
   },
+  "homepage": "https://arvtekearn.github.io/doxygen-comments-maintained/",
   "bugs": {
     "url": "https://github.com/ArvtekEarn/doxygen-comments-maintained/issues"
   },
