@@ -1,8 +1,8 @@
 {
   "name": "doxygen-comments-maintained",
-  "displayName": "Doxygen Comment Generator (Maintained)",
+  "displayName": "Doxygen Documentation Generator (Maintained)",
   "description": "Doxygen comments for C and C++ in VS Code: type /** above a function to get @brief, @param[in]/[out], @tparam, @return, @retval. Maintained fork of Doxygen Documentation Generator (doxdocgen); reads your doxdocgen settings.",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "publisher": "arvtekearn",
   "engines": {
     "vscode": "^1.75.0"
@@ -21,7 +21,7 @@
   "contributes": {
     "configuration": {
       "type": "object",
-      "title": "Doxygen Comment Generator (Maintained)",
+      "title": "Doxygen Documentation Generator (Maintained)",
       "properties": {
         "doxdocgen.c.commentStyle": {
           "description": "Comment style preset. Anything but `custom` overrides triggerSequence, firstLine, commentPrefix and lastLine.",
@@ -288,6 +288,9 @@
     "doxygen",
     "doxdocgen",
     "doxygen documentation generator",
+    "generate doxygen comments",
+    "doxygen comment generator",
+    "documentation generator",
     "doxygen comments",
     "comment generator",
     "c++",

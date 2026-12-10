@@ -1,4 +1,4 @@
-# Doxygen Comment Generator (Maintained)
+# Doxygen Documentation Generator (Maintained): Generate Doxygen Comments in VS Code
 
 Type `/**` and press Enter above a C, C++ or CUDA function, class or file: you get a Doxygen comment with
 `@brief`, `@param`, `@tparam` and `@return` filled in.

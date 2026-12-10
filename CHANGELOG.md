@@ -1,5 +1,9 @@
 # Change Log
 
+## [1.5.1] (maintained fork, ArvtekEarn)
+
+- Listing renamed to "Doxygen Documentation Generator (Maintained)" so it is found under the name users search for; keywords and description updated. No code change.
+
 ## [1.5.0] (maintained fork, ArvtekEarn)
 
 ### Features
