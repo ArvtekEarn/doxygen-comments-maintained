@@ -274,3 +274,7 @@ Each of them can be configured with its own custom text and you can decide if th
 
 Original extension: [Christoph Schlosser](https://github.com/cschlosser), [Rowan Goemans](https://github.com/rowanG077)
 and the doxdocgen contributors (MIT). Maintained fork: [ArvtekEarn](https://github.com/ArvtekEarn).
+
+---
+
+Built with AI coding agents; every release is reviewed and approved by the maintainer.
