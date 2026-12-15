@@ -270,6 +270,10 @@ Each of them can be configured with its own custom text and you can decide if th
 }
 ```
 
+## Support
+
+Free and open source, and it stays free. If it saves you time, you can [chip in what you like](https://arvtek.gumroad.com/l/support) (pay what you want): it pays for the fixes and for testing each new VS Code release.
+
 ## Credits
 
 Original extension: [Christoph Schlosser](https://github.com/cschlosser), [Rowan Goemans](https://github.com/rowanG077)

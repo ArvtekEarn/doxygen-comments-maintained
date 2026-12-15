@@ -2,8 +2,9 @@
   "name": "doxygen-comments-maintained",
   "displayName": "Doxygen Documentation Generator (Maintained)",
   "description": "Doxygen comments for C and C++ in VS Code: type /** above a function to get @brief, @param[in]/[out], @tparam, @return, @retval. Maintained fork of Doxygen Documentation Generator (doxdocgen); reads your doxdocgen settings.",
-  "version": "1.5.1",
+  "version": "1.5.2",
   "publisher": "arvtekearn",
+  "sponsor": { "url": "https://arvtek.gumroad.com/l/support" },
   "engines": {
     "vscode": "^1.75.0"
   },
